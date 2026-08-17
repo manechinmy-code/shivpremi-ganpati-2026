@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>शिवप्रेमी मित्र गणेश मंडळ | 2026</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+<div id="loginView" class="center">
+  <div class="login card">
+    <img class="logo" src="logo.png">
+    <h1>शिवप्रेमी मित्र गणेश मंडळ</h1>
+    <p>Admin Login • Ganpati Mandal 2026</p>
+    <input id="email" type="email" placeholder="Admin email">
+    <input id="password" type="password" placeholder="Password">
+    <button class="primary" onclick="login()">Login</button>
+    <p id="loginMsg" class="error"></p>
+  </div>
+</div>
+
+<div id="appView" class="hidden">
+<header>
+  <img class="logo small" src="logo.png">
+  <div>
+    <h1>शिवप्रेमी मित्र गणेश मंडळ</h1>
+    <div>मु. वनवासमाची, पो. वहागाव, ता. कराड</div>
+  </div>
+  <button class="outline" onclick="logout()">Logout</button>
+</header>
+
+<nav>
+<button onclick="page('dashboard')">🏠 Dashboard</button>
+<button onclick="page('income')">💰 जमा</button>
+<button onclick="page('expense')">💸 खर्च</button>
+<button onclick="page('records')">📋 नोंदी</button>
+<button onclick="page('reports')">📊 Monthly Report</button>
+<button onclick="page('settings')">⚙️ Settings</button>
+</nav>
+
+<main>
+<section id="dashboard" class="page">
+  <div class="cards">
+    <div class="stat">एकूण जमा <b id="totalIncome">₹0</b></div>
+    <div class="stat">एकूण खर्च <b id="totalExpense">₹0</b></div>
+    <div class="stat">शिल्लक <b id="balance">₹0</b></div>
+  </div>
+  <div class="card">
+    <h2>UPI QR</h2>
+    <div id="dashboardQr"></div>
+    <p id="upiText">UPI ID Settings मध्ये भरा.</p>
+  </div>
+</section>
+
+<section id="income" class="page hidden">
+<div class="card">
+<h2>💰 जमा / देणगी नोंद</h2>
+<div class="grid">
+<div><label>देणगीदाराचे नाव</label><input id="inName"></div>
+<div><label>मोबाईल नंबर</label><input id="inPhone" inputmode="numeric"></div>
+<div><label>रक्कम ₹</label><input id="inAmount" type="number" min="1"></div>
+<div><label>Payment Mode</label><select id="inMode"><option>Cash</option><option>UPI</option><option>Bank Transfer</option></select></div>
+<div><label>तारीख</label><input id="inDate" type="date"></div>
+</div>
+<label>टीप</label><input id="inNote" placeholder="उदा. गणेशोत्सव देणगी">
+<label class="check"><input id="autoWa" type="checkbox" checked> WhatsApp पावती आपोआप पाठवा</label>
+<button class="primary" onclick="saveIncome()">जमा सेव्ह + पावती तयार</button>
+<p id="incomeMsg"></p>
+</div>
+</section>
+
+<section id="expense" class="page hidden">
+<div class="card">
+<h2>💸 खर्च नोंद</h2>
+<div class="grid">
+<div><label>खर्चाचे कारण</label><input id="exReason"></div>
+<div><label>रक्कम ₹</label><input id="exAmount" type="number" min="1"></div>
+<div><label>तारीख</label><input id="exDate" type="date"></div>
+</div>
+<label>टीप</label><input id="exNote">
+<button class="primary" onclick="saveExpense()">खर्च सेव्ह</button>
+<p id="expenseMsg"></p>
+</div>
+</section>
+
+<section id="records" class="page hidden">
+<div class="card">
+<h2>📋 जमा-खर्च नोंदी</h2>
+<input id="search" placeholder="नाव / कारण / पावती शोधा" oninput="loadRecords()">
+<div class="tableWrap"><table><thead><tr><th>प्रकार</th><th>पावती/नाव</th><th>रक्कम</th><th>तारीख</th><th>Action</th></tr></thead><tbody id="recordsBody"></tbody></table></div>
+</div>
+</section>
+
+<section id="reports" class="page hidden">
+<div class="card">
+<h2>📊 Monthly जमा-खर्च Report</h2>
+<div class="grid">
+<div><label>महिना</label><input id="reportMonth" type="month" onchange="loadMonthlyReport()"></div>
+<div><label>Export</label><button class="primary" onclick="printReport()">Print / PDF</button></div>
+</div>
+<div class="cards">
+<div class="stat">महिन्याची जमा <b id="monthIncome">₹0</b></div>
+<div class="stat">महिन्याचा खर्च <b id="monthExpense">₹0</b></div>
+<div class="stat">महिन्याची शिल्लक <b id="monthBalance">₹0</b></div>
+</div>
+<div id="monthlyTable"></div>
+</div>
+</section>
+
+<section id="settings" class="page hidden">
+<div class="card">
+<h2>⚙️ Mandal Settings</h2>
+<label>मंडळाचे नाव</label><input id="setName">
+<label>पत्ता</label><input id="setAddress">
+<label>WhatsApp / Default Contact</label><input id="setPhone">
+<label>UPI ID</label><input id="setUpi" placeholder="उदा. shivpremi@upi">
+<label>UPI नाव</label><input id="setUpiName" placeholder="Shivpremi Mitra Ganesh Mandal">
+<label>Auto WhatsApp</label><select id="setAuto"><option value="true">ON</option><option value="false">OFF</option></select>
+<button class="primary" onclick="saveSettings()">Settings Save</button>
+<div class="qrBox"><h3>UPI QR Preview</h3><div id="settingsQr"></div><p id="settingsQrText"></p></div>
+</div>
+</section>
+
+<section id="receiptPage" class="page hidden">
+<div class="receipt" id="receipt"></div>
+<button class="primary" onclick="window.print()">🖨️ Print / PDF</button>
+<button class="green" onclick="sendCurrentWhatsApp()">📲 WhatsApp</button>
+</section>
+</main>
+</div>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
